@@ -78,6 +78,11 @@ jobs:
           GODOT_ANDROID_KEYSTORE_RELEASE_USER: ${{ secrets.UPLOAD_KEY_ALIAS }}
           GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
         run: |
+          if [ -z "$GODOT_ANDROID_KEYSTORE_RELEASE_USER" ]; then export GODOT_ANDROID_KEYSTORE_RELEASE_USER=orbita; fi
+          if [ -z "$GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD" ]; then
+            echo "::error::Falta el secreto UPLOAD_KEYSTORE_PASSWORD (la contraseña de tu llave) en Settings > Secrets and variables > Actions."
+            exit 1
+          fi
           echo "$UPLOAD_KEYSTORE_BASE64" | base64 -d > upload.keystore
           GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$PWD/upload.keystore" \
             godot --headless --export-release "Android AAB" build/orbita.aab
